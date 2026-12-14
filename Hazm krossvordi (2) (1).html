@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Hazm krossvordi</title>
+<meta name="claude:search" content="Ovqat hazm qilish sistemasi organlari boʻyicha 8 ta soʻzli krossvord oʻyini. Oʻyinchi vaqt hisoblagichi ishlayotganda soʻzlarni tarqatma qutilarga yozadi, tekshiradi va maslahat oladi. Yorqin, oʻquv oʻyini koʻrinishida; biologiya darsi uchun crossword.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#FFF6EA;--fg:#2B2D42;--card:#fff;--ac:#C4411F;--ok:#1E8A7C;--bad:#C1121F;--line:#cdb9a3;--act:#FFE1CC;--okbg:#d7f1ec;--badbg:#fbd9d9;--mut:#6b6676;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2033;--fg:#FFF6EA;--card:#2B2D42;--line:#5a5f80;--act:#6b3a2d;--ok:#5fd0c0;--bad:#ff8080;--okbg:#17463f;--badbg:#5a2530;--ac:#F4A261;--mut:#b5b2c4}}
+:root[data-theme="dark"]{--bg:#1d2033;--fg:#FFF6EA;--card:#2B2D42;--line:#5a5f80;--act:#6b3a2d;--ok:#5fd0c0;--bad:#ff8080;--okbg:#17463f;--badbg:#5a2530;--ac:#F4A261;--mut:#b5b2c4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:26px;margin:4px 0 2px}
+h2{font-size:18px;margin:22px 0 8px;color:var(--ac)}
+.sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#time{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+#time.low{color:var(--bad)}
+.seg{display:flex;gap:6px}
+button{font:inherit;font-size:15px;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:9px 13px;cursor:pointer}
+button.on{border-color:var(--ac);color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+:root:not([data-theme="light"]) button.pri{color:#2B2D42}
+button:disabled{opacity:.45}
+.btns{display:flex;gap:8px;margin-bottom:12px}
+.btns button{flex:1}
+#cur{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px;min-height:62px;margin-bottom:12px}
+.gw{overflow-x:auto;padding-bottom:4px}
+#grid{--s:min(36px,calc((100vw - 30px)/14));display:grid;grid-template-columns:repeat(14,var(--s));grid-auto-rows:var(--s);width:max-content;margin:0 auto}
+.cell{position:relative}
+.cell input{width:100%;height:100%;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--fg);text-align:center;font:700 max(16px,calc(var(--s)*.58)) inherit;padding:0;text-transform:uppercase}
+.cell.act input{background:var(--act)}
+.cell.ok input{background:var(--okbg);border-color:var(--ok)}
+.cell.bad input{background:var(--badbg);border-color:var(--bad)}
+.cell input:focus{outline:2px solid var(--ac)}
+.cell .n{position:absolute;top:1px;left:3px;font-size:9px;font-weight:700;color:var(--mut);pointer-events:none}
+ol{margin:0;padding:0;list-style:none}
+li{background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:14px;line-height:1.35;cursor:pointer;border:2px solid transparent}
+li::before{content:attr(value) ". ";font-weight:800;color:var(--ac)}
+li.act{border-color:var(--ac)}
+#res{background:var(--card);border:2px solid var(--ac);border-radius:14px;padding:14px;margin:14px 0;text-align:center}
+#res b{font-size:22px;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>🧩 Hazm krossvordi</h1>
+<p class="sub">8-sinf biologiya · Ovqat hazm qilish sistemasi</p>
+<div class="bar"><div id="time">05:00</div><div class="seg" id="seg"><button data-m="3">3 daq</button><button data-m="5" class="on">5 daq</button><button data-m="8">8 daq</button></div></div>
+<div class="btns"><button id="go" class="pri">▶ Boshlash</button><button id="chk" disabled>Tekshirish</button><button id="hint" disabled>Maslahat</button></div>
+<div id="cur">Vaqtni tanlang va «Boshlash» tugmasini bosing.</div>
+<div class="gw"><div id="grid"></div></div>
+<div id="res" hidden></div>
+<h2>Gorizontal →</h2><ol id="ca"></ol>
+<h2>Vertikal ↓</h2><ol id="cd"></ol>
+</main>
+<script>
+const D=[
+["OQSIL",0,8,"a","Goʻsht, tuxum va loviyada koʻp boʻladigan, oshqozonda parchalanadigan oziq moddasi."],
+["HALQUM",2,8,"a","Ogʻiz boʻshligʻidan keyin luqma oʻtadigan organ."],
+["ORGAN",4,8,"a","Muayyan vazifani bajaradigan tana qismi."],
+["JIGAR",5,0,"a","Eng katta hazm bezi, oʻt ishlab chiqaradi."],
+["PEPSIN",7,3,"a","Oshqozon shirasidagi, oqsilni parchalovchi modda."],
+["TISH",9,4,"a","Ovqatni maydalaydigan ogʻiz boʻshligʻidagi organ."],
+["OSHQOZON",0,8,"d","Qiziloʻngach bilan oʻn ikki barmoqli ichak oraligʻidagi xaltasimon organ."],
+["FERMENT",3,4,"d","Hazm shirasidagi, moddalar parchalanishini tezlatuvchi biologik modda."]];
+const R=10,C=14,cells={},words=[],inp={},$=id=>document.getElementById(id);
+D.forEach(([w,r,c,d,t],i)=>{const cs=[];for(let k=0;k<w.length;k++){const rr=r+(d=="d"?k:0),cc=c+(d=="a"?k:0),key=rr+","+cc;(cells[key]=cells[key]||{ch:w[k],ws:[]}).ws.push(i);cs.push(key)}words.push({w,r,c,d,t,cs,n:0})});
+const starts=[...new Set(words.map(x=>x.r+","+x.c))].sort((a,b)=>{const[p,q]=a.split(",").map(Number),[s,t]=b.split(",").map(Number);return p-s||q-t});
+words.forEach(x=>x.n=starts.indexOf(x.r+","+x.c)+1);
+let run=false,left=300,tm=0,cur=0,hints=0,mins=5,pre=false;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+const grid=$("grid");
+for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+ const key=r+","+c,div=document.createElement("div");div.className="cell";
+ if(cells[key]){
+  const i=document.createElement("input");i.maxLength=2;i.disabled=true;i.autocomplete="off";i.setAttribute("autocapitalize","characters");i.setAttribute("aria-label","Katak");
+  inp[key]=i;div.appendChild(i);
+  const si=starts.indexOf(key);if(si>=0){const n=document.createElement("span");n.className="n";n.textContent=si+1;div.appendChild(n)}
+  i.onpointerdown=()=>{pre=document.activeElement===i};
+  i.onfocus=()=>{if(!cells[key].ws.includes(cur))cur=cells[key].ws[0];paint()};
+  i.onclick=()=>{const w=cells[key].ws;if(pre&&w.length>1){cur=w.find(x=>x!=cur);paint()}};
+  i.oninput=()=>{const v=i.value.toUpperCase().replace(/[^A-Z]/g,"");i.value=v.slice(-1);div.classList.remove("ok","bad");if(v)step(key,1,false)};
+  i.onkeydown=e=>{if(e.key=="Backspace"&&!i.value){e.preventDefault();step(key,-1,true)}};
+ }
+ grid.appendChild(div);
+}
+function step(key,d,clr){const cs=words[cur].cs,j=cs.indexOf(key)+d;if(j>=0&&j<cs.length){const e=inp[cs[j]];if(clr){e.value="";e.parentNode.classList.remove("ok","bad")}e.focus()}}
+function paint(){
+ document.querySelectorAll(".cell.act").forEach(e=>e.classList.remove("act"));
+ words[cur].cs.forEach(k=>inp[k].parentNode.classList.add("act"));
+ document.querySelectorAll("li").forEach((l,i)=>l.classList.toggle("act",+l.dataset.i===cur));
+ const w=words[cur];$("cur").textContent=w.n+" "+(w.d=="a"?"gorizontal":"vertikal")+" ("+w.w.length+" harf): "+w.t;
+}
+words.forEach((w,i)=>{const li=document.createElement("li");li.value=w.n;li.dataset.i=i;li.textContent=w.t+" ("+w.w.length+")";
+ li.onclick=()=>{cur=i;paint();if(run){const k=w.cs.find(k=>!inp[k].value)||w.cs[0];inp[k].focus()}};
+ $(w.d=="a"?"ca":"cd").appendChild(li)});
+function enable(on){Object.values(inp).forEach(i=>i.disabled=!on);$("chk").disabled=!on;$("hint").disabled=!on;document.querySelectorAll("#seg button").forEach(b=>b.disabled=on)}
+function start(){
+ clearInterval(tm);Object.values(inp).forEach(i=>{i.value="";i.parentNode.classList.remove("ok","bad")});
+ run=true;hints=0;left=mins*60;$("res").hidden=true;$("time").textContent=fmt(left);$("time").classList.remove("low");
+ $("go").textContent="↻ Qayta boshlash";$("hint").textContent="Maslahat";enable(true);cur=0;paint();inp[words[0].cs[0]].focus();
+ tm=setInterval(()=>{left--;$("time").textContent=fmt(Math.max(left,0));$("time").classList.toggle("low",left<=30);if(left<=0)finish(false)},1000);
+}
+function allOk(w){return w.cs.every(k=>inp[k].value===cells[k].ch)}
+function check(){
+ if(!run)return;
+ Object.keys(inp).forEach(k=>{const v=inp[k].value,p=inp[k].parentNode;p.classList.remove("ok","bad");if(v)p.classList.add(v===cells[k].ch?"ok":"bad")});
+ if(words.every(allOk))finish(true);
+}
+function finish(win){
+ clearInterval(tm);run=false;check2();enable(false);
+ $("go").textContent="↻ Qayta oʻynash";$("seg").querySelectorAll("button").forEach(b=>b.disabled=false);
+ const n=words.filter(allOk).length,score=Math.max(0,n*10+(win?Math.max(left,0):0)-hints*3);
+ $("res").hidden=false;
+ $("res").innerHTML="<b>"+(win?"🎉 Barakalla! Hammasi toʻgʻri!":"⏰ Vaqt tugadi")+"</b>Toʻgʻri soʻzlar: "+n+" / "+words.length+"<br>Qolgan vaqt: "+fmt(Math.max(left,0))+" · Maslahatlar: "+hints+"<br><b style='margin-top:8px'>Ball: "+score+"</b>";
+ $("res").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function check2(){Object.keys(inp).forEach(k=>{const v=inp[k].value,p=inp[k].parentNode;p.classList.remove("ok","bad");if(v)p.classList.add(v===cells[k].ch?"ok":"bad")})}
+$("go").onclick=start;
+$("chk").onclick=check;
+$("hint").onclick=()=>{
+ if(!run)return;
+ const k=words[cur].cs.find(k=>inp[k].value!==cells[k].ch)||Object.keys(inp).find(k=>inp[k].value!==cells[k].ch);
+ if(!k)return;inp[k].value=cells[k].ch;inp[k].parentNode.classList.remove("bad");inp[k].parentNode.classList.add("ok");hints++;$("hint").textContent="Maslahat ("+hints+")";
+};
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{if(run)return;mins=+b.dataset.m;left=mins*60;$("time").textContent=fmt(left);document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on",x===b))});
+paint();$("cur").textContent="Vaqtni tanlang va «Boshlash» tugmasini bosing.";
+</script>
+</body>
+</html>
